@@ -1298,7 +1298,47 @@
       btn.addEventListener('click', () => handleUserMessage(btn.textContent.trim()));
     });
 
+    // =========================================================================
+    // AUTO-KESAN NAMA PENGGUNA (?user=...) & SIMPAN DALAM LOCALSTORAGE
+    // =========================================================================
+    function initUserIdentity() {
+      const STORAGE_KEY = 'smpk_maya_user_name';
+      const urlParams = new URLSearchParams(window.location.search);
+      const userFromUrl = (urlParams.get('user') || '').trim();
+      const userFromStorage = (localStorage.getItem(STORAGE_KEY) || '').trim();
+
+      let activeUser = '';
+      if (userFromUrl) {
+        activeUser = userFromUrl.toUpperCase();
+        localStorage.setItem(STORAGE_KEY, activeUser);
+      } else if (userFromStorage) {
+        activeUser = userFromStorage.toUpperCase();
+      } else {
+        activeUser = (els.userNameInput?.value || 'MOHD SHUKRI BIN NALAM').trim().toUpperCase();
+      }
+
+      if (els.userNameInput) {
+        els.userNameInput.value = activeUser;
+        // Simpan automatik jika pengguna tukar nama secara manual di Tetapan
+        els.userNameInput.addEventListener('change', (e) => {
+          const val = e.target.value.trim().toUpperCase();
+          if (val) {
+            e.target.value = val;
+            localStorage.setItem(STORAGE_KEY, val);
+            showToast('Profil pengguna dikemas kini: ' + val, 'success');
+          }
+        });
+      }
+
+      // Peribadikan ucapan alu-aluan pada sari kata
+      if (els.liveCaption && activeUser) {
+        const namaRingkas = activeUser.split(' ')[0];
+        els.liveCaption.textContent = `Assalamualaikum ${namaRingkas}! Saya Maya A.i, pembantu pintar S.M.P.K anda. Tekan mikrofon atau taip mesej di bawah untuk mula berbual.`;
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', function () {
+      initUserIdentity();
       setVisualMode('svg');
       setEmotion('happy');
       updateStatusUI();
